@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reveal Secret — Burn After Reading</title>
+  <style>
+    :root {
+      --bg-1: #06b6d4;
+      --bg-2: #6366f1;
+      --bg-3: #ec4899;
+      --card: rgba(255, 255, 255, 0.96);
+      --text: #1e1b4b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 24px 60px rgba(30, 27, 75, 0.28);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, #f97316, #ef4444);
+      margin-bottom: 0.85rem;
+    }
+
+    .badge.safe {
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+    }
+
+    h1 {
+      margin: 0 0 0.45rem;
+      font-size: 1.7rem;
+      background: linear-gradient(90deg, #4f46e5, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 0 1.4rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .reveal-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 0.95rem 1.2rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(90deg, #ec4899, #f97316);
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(236, 72, 153, 0.32);
+      transition: transform 0.12s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .reveal-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(236, 72, 153, 0.4);
+    }
+
+    .reveal-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .secret-box {
+      display: none;
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eef2ff, #fdf2f8);
+      border: 2px solid #c4b5fd;
+    }
+
+    .secret-box.show { display: block; }
+
+    pre {
+      margin: 0 0 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      color: #1e1b4b;
+      background: #fff;
+      padding: 0.9rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .copy-btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #fff;
+      background: linear-gradient(90deg, #6366f1, #06b6d4);
+      cursor: pointer;
+    }
+
+    .home-link {
+      display: inline-block;
+      margin-top: 1.25rem;
+      color: #4f46e5;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .home-link:hover { text-decoration: underline; }
+
+    .error {
+      display: none;
+      margin-top: 1.15rem;
+      padding: 0.9rem 1rem;
+      border-radius: 14px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #b91c1c;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .error.show { display: block; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="status-badge" class="badge">🔥 Self-Destructing Note</div>
+    <h1>Someone sent you a secret</h1>
+    <p class="subtitle">
+      Once you click reveal, this note is decrypted once and permanently deleted from the server.
+    </p>
+
+    <button id="reveal-btn" class="reveal-btn" type="button">Reveal &amp; Burn Secret</button>
+
+    <div id="error-box" class="error"></div>
+
+    <section id="secret-box" class="secret-box" aria-live="polite">
+      <pre id="secret-text"></pre>
+      <div class="actions">
+        <button id="copy-btn" class="copy-btn" type="button">Copy Secret</button>
+        <span style="font-size: 0.82rem; color: #64748b; font-weight: 600;">
+          🔥 Burned from server
+        </span>
+      </div>
+    </section>
+
+    <a class="home-link" href="/">← Create your own one-time secret</a>
+  </main>
+
+  <script>
+    const revealBtn = document.getElementById("reveal-btn");
+    const secretBox = document.getElementById("secret-box");
+    const secretText = document.getElementById("secret-text");
+    const errorBox = document.getElementById("error-box");
+    const copyBtn = document.getElementById("copy-btn");
+    const badge = document.getElementById("status-badge");
+
+    const secretId = window.location.pathname.split("/").filter(Boolean).pop();
+
+    revealBtn.addEventListener("click", async () => {
+      errorBox.classList.remove("show");
+      const key = window.location.hash.slice(1);
+
+      if (!key) {
+        errorBox.textContent = "Missing decryption key in the URL (#fragment). Ask the sender for the complete link.";
+        errorBox.classList.add("show");
+        return;
+      }
+
+      revealBtn.disabled = true;
+      revealBtn.textContent = "Decrypting & burning...";
+
+      try {
+        const res = await fetch(`/get_secret_message/${encodeURIComponent(secretId)}/reveal`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(
+            typeof data.detail === "string"
+              ? data.detail
+              : "Secret not found, expired, or already burned."
+          );
+        }
+
+        secretText.textContent = data.message;
+        secretBox.classList.add("show");
+        revealBtn.textContent = "Secret Revealed & Burned";
+        badge.textContent = "✅ Revealed & Burned";
+        badge.classList.add("safe");
+      } catch (err) {
+        errorBox.textContent = err.message || "Could not reveal secret.";
+        errorBox.classList.add("show");
+        revealBtn.textContent = "Unavailable";
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(secretText.textContent);
+        copyBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtn.textContent = "Copy Secret"; }, 1800);
+      } catch {
+        copyBtn.textContent = "Copy failed";
+      }
+    });
+  </script>
+</body>
+</html>
